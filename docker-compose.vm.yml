@@ -1,0 +1,44 @@
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-rootpass}
+      MARIADB_DATABASE: ${DB_NAME:-bathroom}
+      MARIADB_USER: ${DB_USER:-bathroom}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-bathroompass}
+    volumes:
+      - db_data:/var/lib/mysql
+
+  app:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      PORT: 3000
+      DATABASE_URL: mysql://${DB_USER:-bathroom}:${DB_PASSWORD:-bathroompass}@db:3306/${DB_NAME:-bathroom}
+      JWT_SECRET: ${JWT_SECRET:-change-me}
+      TIMEZONE: ${TIMEZONE:-Europe/Amsterdam}
+      ALLOW_EARLY_COMPLETE: ${ALLOW_EARLY_COMPLETE:-false}
+
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    depends_on:
+      - app
+    environment:
+      DOMAIN: ${DOMAIN:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  db_data:
+  caddy_data:
+  caddy_config:

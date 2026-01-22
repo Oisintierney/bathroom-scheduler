@@ -1,0 +1,118 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Household {
+  id         String            @id @default(uuid())
+  name       String
+  inviteCode String            @unique
+  createdAt  DateTime          @default(now())
+
+  members    HouseholdMember[]
+  chores     Chore[]
+}
+
+model User {
+  id          String            @id @default(uuid())
+  displayName String
+  createdAt   DateTime          @default(now())
+
+  memberships   HouseholdMember[]
+  rotationMemberships RotationMember[]
+  cyclesAssigned Cycle[]        @relation("assignedCycles")
+  cyclesCompleted Cycle[]       @relation("completedCycles")
+  offersCreated  Offer[]        @relation("createdOffers")
+  offersAccepted Offer[]        @relation("acceptedOffers")
+}
+
+model HouseholdMember {
+  id          String    @id @default(uuid())
+  household   Household @relation(fields: [householdId], references: [id])
+  householdId String
+  user        User      @relation(fields: [userId], references: [id])
+  userId      String
+
+  role     String   @default("member")
+  active   Boolean  @default(true)
+  joinedAt DateTime @default(now())
+
+  @@unique([householdId, userId])
+}
+
+model Chore {
+  id           String    @id @default(uuid())
+  household    Household @relation(fields: [householdId], references: [id])
+  householdId  String
+
+  name         String
+  intervalDays Int       @default(7)
+  graceDays    Int       @default(7)
+  createdAt    DateTime  @default(now())
+
+  rotationMembers RotationMember[]
+  cycles          Cycle[]
+}
+
+model RotationMember {
+  id       String @id @default(uuid())
+  chore    Chore  @relation(fields: [choreId], references: [id])
+  choreId  String
+  user     User   @relation(fields: [userId], references: [id])
+  userId   String
+
+  position Int
+  active   Boolean @default(true)
+
+  @@unique([choreId, userId])
+  @@unique([choreId, position])
+}
+
+model Cycle {
+  id              String   @id @default(uuid())
+  chore           Chore    @relation(fields: [choreId], references: [id])
+  choreId         String
+
+  assignedUser    User     @relation("assignedCycles", fields: [assignedUserId], references: [id])
+  assignedUserId  String
+
+  // Date-only fields (stored as DATE)
+  dueDate         DateTime @db.Date
+  windowEndDate   DateTime @db.Date
+
+  status          String   @default("scheduled") // scheduled | completed
+
+  completedAt     DateTime?
+  completedBy     User?    @relation("completedCycles", fields: [completedByUserId], references: [id])
+  completedByUserId String?
+
+  createdAt       DateTime @default(now())
+
+  offer           Offer?
+}
+
+model Offer {
+  id               String   @id @default(uuid())
+  cycle            Cycle    @relation(fields: [cycleId], references: [id])
+  cycleId          String   @unique
+
+  createdBy        User     @relation("createdOffers", fields: [createdByUserId], references: [id])
+  createdByUserId  String
+
+  amountCents      Int
+  currency         String   @default("EUR")
+  note             String?
+
+  status           String   @default("open") // open | accepted | cancelled | fulfilled
+
+  acceptedBy       User?    @relation("acceptedOffers", fields: [acceptedByUserId], references: [id])
+  acceptedByUserId String?
+  acceptedAt       DateTime?
+
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}

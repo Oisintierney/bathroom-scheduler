@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tierney's Shower Cleaning Rotation</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="container">
+      <h1>Tierney's Shower Cleaning Rotation</h1>
+      <p class="tagline">Above Tierney's Irish Pub, Haarlem</p>
+      <p id="householdName" class="muted"></p>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <div id="statusBox" class="status"></div>
+
+        <div class="login">
+          <div class="row space-between">
+            <h2>Who are you?</h2>
+            <button id="logoutBtn" class="secondary hidden">Switch user</button>
+          </div>
+          <div id="loginButtons" class="name-buttons"></div>
+          <p id="loginHint" class="muted small"></p>
+        </div>
+
+        <button id="completeBtn" class="primary">✅ Shower cleaned</button>
+        <p id="completeHint" class="muted small"></p>
+
+        <h3>Rotation</h3>
+        <div id="rotationBox" class="list"></div>
+
+        <details id="historyDetails">
+          <summary>Recent history</summary>
+          <div id="historyBox" class="muted"></div>
+        </details>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
