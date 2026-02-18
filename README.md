@@ -88,6 +88,16 @@ Dan is de app bereikbaar via `http://<VM-IP>`.
 
 Tip: verander `JWT_SECRET` naar een lange random string.
 
+### VM zonder domein (IP + HTTP)
+
+Als je Plesk of een andere webserver op poort 80/443 draait, gebruik dan een aparte poort:
+
+```bash
+JWT_SECRET=change-me docker compose -f docker-compose.vm.ip.yml up -d
+```
+
+Open poort 3000 in je VM firewall en ga naar `http://<VM-IP>:3000`.
+
 ## Scripts
 
 - `npm run dev` – start de API + serveert de frontend
