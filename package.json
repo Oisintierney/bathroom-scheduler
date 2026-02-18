@@ -1,0 +1,13 @@
+{
+  "name": "bathroom-scheduler",
+  "private": true,
+  "scripts": {
+    "backend:install": "npm --prefix backend install",
+    "backend:db:push": "npm --prefix backend run db:push",
+    "backend:build": "npm --prefix backend run build",
+    "db:push": "npm run backend:db:push",
+    "build": "npm run backend:build",
+    "start": "node app.js",
+    "postinstall": "npm run backend:install"
+  }
+}
